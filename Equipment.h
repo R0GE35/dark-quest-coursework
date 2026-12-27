@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include "Item.h"
+#include "Interfaces.h"
 
 
 class Equipment : public Item {
@@ -9,7 +10,7 @@ public:
 };
 
 
-class Weapon : public Equipment {
+class Weapon : public Equipment, IUsable {
 private:
 	int m_damage;
 
@@ -18,4 +19,6 @@ public:
 	void setDamage(int damage) { m_damage = damage; }
 
 	Weapon(int id, std::string name, int damage) : Equipment(id, name), m_damage(damage) {}
+
+	virtual void use(Entity& target) override {}
 };

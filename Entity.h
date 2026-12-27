@@ -30,7 +30,7 @@ public:
 	virtual ~Entity() {}
 
 	virtual void attack(Entity& target) = 0;
-	virtual void takeDamage(int damage) = 0;
+	virtual void takeDamage(int damage);
 	virtual int getGold() { return 0; }
 	virtual void setGold(int gold) {}
 };
