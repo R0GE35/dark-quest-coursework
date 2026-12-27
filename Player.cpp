@@ -21,7 +21,7 @@ void Player::attack(Entity& target) {
 }
 
 void Player::addItem(std::unique_ptr<Item> item) {
-	this->getInventory().push_back(item);
+	this->getInventory().push_back(std::move(item));
 }
 
 void Player::removeItem(int index) {
@@ -55,8 +55,7 @@ void Player::unequipWeapon() {
 	Item* equipWeaponPtr = this->getEquippedWeapon().release();
 	int inventorySize = static_cast<int>(this->getInventory().size());
 
-	this->getInventory()[inventorySize].reset(equipWeaponPtr);
-	this->getEquippedWeapon() = std::move(nullptr);
+	this->getInventory().push_back(std::unique_ptr<Item>(equipWeaponPtr));
 }
 
 void Player::useItem(int index, Entity& target) {
@@ -65,5 +64,8 @@ void Player::useItem(int index, Entity& target) {
 	}
 
 	IUsable* targetItem = dynamic_cast<IUsable*>(this->getInventory()[index].get());
-	targetItem->use(target);
+	
+	if (targetItem) {
+		targetItem->use(target);
+	}
 }

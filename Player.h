@@ -29,7 +29,7 @@ public:
 	int getMaxEnergy() { return m_maxEnergy; }
 	void setMaxEnergy(int maxEnergy) { m_maxEnergy = maxEnergy; }
 
-	std::vector<std::unique_ptr<Item>> getInventory() { return m_inventory; }
+	std::vector<std::unique_ptr<Item>>& getInventory() { return m_inventory; }
 	
 	std::unique_ptr<Weapon>& getEquippedWeapon() { return m_equippedWeapon; }
 
