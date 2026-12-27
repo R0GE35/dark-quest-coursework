@@ -4,7 +4,6 @@
 #include <memory>
 
 
-
 void Player::levelUp() {
 	if (this->m_exp >= 100) {
 		int levelCounts = m_exp / 100;
@@ -29,7 +28,7 @@ void Player::removeItem(int index) {
 }
 
 void Player::equipWeapon(int index) {
-	if (index < 0 || index > static_cast<int>(this->getInventory().size())) {
+	if (index < 0 || index >= static_cast<int>(this->getInventory().size())) {
 		return;
 	}
 
@@ -59,7 +58,7 @@ void Player::unequipWeapon() {
 }
 
 void Player::useItem(int index, Entity& target) {
-	if (index < 0 || index > static_cast<int>(this->getInventory().size())) {
+	if (index < 0 || index >= static_cast<int>(this->getInventory().size())) {
 		return;
 	}
 

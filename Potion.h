@@ -4,7 +4,7 @@
 #include "Interfaces.h"
 
 
-class Potion : public Item, IUsable {
+class Potion : public Item, public IUsable {
 private:
 	int m_healAmount;
 
