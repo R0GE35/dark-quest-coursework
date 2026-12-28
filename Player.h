@@ -37,8 +37,9 @@ public:
 		int damage, int defense, int gold, int exp, int energy, int maxEnergy, 
 		std::unique_ptr<Weapon> equippedWeapon, std::vector<std::unique_ptr<Item>> inventory) :
 		Entity(id, name, level, maxHp, hp, damage, defense), m_gold(gold), m_exp(exp),
-		m_energy(energy), m_maxEnergy(maxEnergy), m_inventory(inventory)
+		m_energy(energy), m_maxEnergy(maxEnergy)
 	{
+		m_inventory = std::move(inventory);
 		m_equippedWeapon = std::move(equippedWeapon);
 	}
 
