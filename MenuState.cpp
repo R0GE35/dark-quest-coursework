@@ -1,11 +1,15 @@
-#include <SFML/Graphics.hpp>
-#include <iostream>
 #include "MenuState.h"
+#include "Game.h"
+#include "BattleState.h"
+#include "InventoryState.h"
+#include <iostream>
 
-MenuState::MenuState() : m_title(m_font)
+
+MenuState::MenuState(Game* game)
+    : m_title(m_font), m_font(), m_game(game)
 {
     if (!m_font.openFromFile("tuffy.ttf")) {
-        throw std::runtime_error("Failed to load font! Place tuffy.ttf in x64/Debug folder.");
+        exit(1);
     }
 
     m_title.setFont(m_font);
@@ -14,15 +18,16 @@ MenuState::MenuState() : m_title(m_font)
     m_title.setFillColor(sf::Color::White);
     m_title.setPosition({ 250.f, 50.f });
 
-    std::vector<std::string> options = { "Start Game", "Load Game", "Exit" };
-
+    std::vector<std::string> options = { "Start Battle", "Inventory", "Exit" };
     float yOffset = 150.f;
     for (size_t i = 0; i < options.size(); ++i) {
-        sf::Text text(m_font, options[i], 30);
+        sf::Text text(m_font, "DARK QUEST", 50);
+        text.setFont(m_font);
+        text.setString(options[i]);
+        text.setCharacterSize(30);
         text.setPosition({ 300.f, yOffset });
         text.setFillColor(i == 0 ? sf::Color::White : sf::Color::Cyan);
-
-        m_menuItems.push_back(std::move(text));
+        m_menuItems.push_back(text);
         yOffset += 40.f;
     }
 }
@@ -34,47 +39,27 @@ void MenuState::handleInput(sf::RenderWindow& window) {
         }
 
         if (const auto* keyPress = event->getIf<sf::Event::KeyPressed>()) {
-
-            if (keyPress->scancode == sf::Keyboard::Scancode::Up ||
-                keyPress->scancode == sf::Keyboard::Scancode::PageUp) {
-
+            if (keyPress->scancode == sf::Keyboard::Scancode::Up || keyPress->scancode == sf::Keyboard::Scancode::PageUp) {
                 m_menuItems[m_selectedIndex].setFillColor(sf::Color::Cyan);
-
-                if (m_selectedIndex > 0) {
-                    m_selectedIndex--;
-                }
-                else {
-                    m_selectedIndex = static_cast<int>(m_menuItems.size()) - 1;
-                }
-
+                if (m_selectedIndex > 0) m_selectedIndex--;
+                else m_selectedIndex = static_cast<int>(m_menuItems.size()) - 1;
                 m_menuItems[m_selectedIndex].setFillColor(sf::Color::White);
             }
-            else if (keyPress->scancode == sf::Keyboard::Scancode::Down ||
-                keyPress->scancode == sf::Keyboard::Scancode::PageDown) {
-
+            else if (keyPress->scancode == sf::Keyboard::Scancode::Down || keyPress->scancode == sf::Keyboard::Scancode::PageDown) {
                 m_menuItems[m_selectedIndex].setFillColor(sf::Color::Cyan);
-
-                if (m_selectedIndex < static_cast<int>(m_menuItems.size()) - 1) {
-                    m_selectedIndex++;
-                }
-                else {
-                    m_selectedIndex = 0; 
-                }
-
+                if (m_selectedIndex < static_cast<int>(m_menuItems.size()) - 1) m_selectedIndex++;
+                else m_selectedIndex = 0;
                 m_menuItems[m_selectedIndex].setFillColor(sf::Color::White);
             }
-            else if (keyPress->scancode == sf::Keyboard::Scancode::Enter ||
-                keyPress->scancode == sf::Keyboard::Scancode::Space) {
-
+            else if (keyPress->scancode == sf::Keyboard::Scancode::Enter || keyPress->scancode == sf::Keyboard::Scancode::Space) {
                 switch (m_selectedIndex) {
-                case 0: 
-                    std::cout << "Starting New Game...\n";
-                    // Здесь позже будет changeState(new BattleState(...))
+                case 0:
+                    m_game->changeState(std::make_unique<BattleState>(m_game->getPlayer(), m_game));
                     break;
-                case 1: 
-                    std::cout << "Loading Saved Game...\n";
+                case 1:
+                    m_game->changeState(std::make_unique<InventoryState>(m_game->getPlayer(), m_game));
                     break;
-                case 2: 
+                case 2:
                     window.close();
                     break;
                 }
@@ -87,12 +72,9 @@ void MenuState::update() {}
 
 void MenuState::render(sf::RenderWindow& window) {
     window.clear(sf::Color::Black);
-
-    window.draw(this->getTitle());
-
+    window.draw(m_title);
     for (const auto& item : m_menuItems) {
         window.draw(item);
     }
-
-    window.display();               
+    window.display();
 }

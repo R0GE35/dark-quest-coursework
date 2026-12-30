@@ -1,28 +1,37 @@
-#include <SFML\Graphics.hpp>
-#include "Config.h"
 #include "Game.h"
+#include "MenuState.h"
+#include "Goblin.h"
+#include "Potion.h"
+#include "Equipment.h"
 
-//void Game::handleEvents() {
-//    while (const std::optional event = this->m_window.pollEvent()) {
-//        if (event->is<sf::Event::Closed>())
-//            this->m_window.close();
-//    }
-//}
 
-//void Game::update() {}
+Game::Game(GameConfig cfg)
+    : m_cfg(cfg),
+    m_window(sf::VideoMode({ cfg.width, cfg.height }), cfg.title)
+{
+    auto equipped = std::make_unique<Weapon>(0, "Rusty Sword", 10);
+    auto sword = std::make_unique<Weapon>(1, "Iron Sword", 15);
+    auto potion = std::make_unique<Potion>(2, "Health Potion", 20);
 
-//void Game::render() {
-//    this->m_window.clear();
-//    this->m_window.draw(this->m_shape);
-//    this->m_window.display();
-//}
+    std::vector<std::unique_ptr<Item>> inv;
+    inv.push_back(std::move(sword));
+    inv.push_back(std::move(potion));
+
+    m_player = std::make_unique<Player>(1, "Hero", 1, 100, 100, 10, 5, 50, 0, 100, 100,
+        std::move(equipped), std::move(inv));
+    m_currentState = std::make_unique<MenuState>(this);
+}
 
 void Game::run() {
-    while (this->m_window.isOpen()) {
-        if (this->m_currentState) {
-            this->m_currentState->handleInput(m_window);
-            this->m_currentState->update();
-            this->m_currentState->render(m_window);
+    while (m_window.isOpen()) {
+        if (m_currentState) {
+            m_currentState->handleInput(m_window);
+            m_currentState->update();
+            m_currentState->render(m_window);
         }
     }
+}
+
+void Game::changeState(std::unique_ptr<GameState> newState) {
+    m_currentState = std::move(newState);
 }

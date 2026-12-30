@@ -4,21 +4,19 @@
 #include <vector>
 #include <string>
 
+
+class Game;
+
 class MenuState : public GameState {
 private:
     sf::Font m_font;
     std::vector<sf::Text> m_menuItems;
     int m_selectedIndex = 0;
     sf::Text m_title;
+    Game* m_game;
 
 public:
-    sf::Font& getFont() { return m_font; }
-    
-    sf::Text getTitle() { return m_title; }
-    void setTitle(sf::Text title) { m_title = title; }
-
-    MenuState();
-
+    MenuState(Game* game);
     void handleInput(sf::RenderWindow& window) override;
     void update() override;
     void render(sf::RenderWindow& window) override;
